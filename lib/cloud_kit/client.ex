@@ -14,6 +14,7 @@ defmodule CloudKit.Client do
     :req_options
   ]
 
+  @doc "Make an authenticated GET request to the CloudKit API."
   @spec get(String.t(), keyword()) :: {:ok, term()} | {:error, term()}
   def get(path, opts) do
     {config_opts, _meta, params} = split_opts(opts)
@@ -34,6 +35,7 @@ defmodule CloudKit.Client do
     end
   end
 
+  @doc "Make an authenticated POST request to the CloudKit API."
   @spec post(String.t(), map(), keyword()) :: {:ok, term()} | {:error, term()}
   def post(path, body, opts) do
     {config_opts, _meta, _params} = split_opts(opts)
