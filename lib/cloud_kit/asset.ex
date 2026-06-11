@@ -32,9 +32,8 @@ defmodule CloudKit.Asset do
     config = Config.load(config_opts)
 
     with {:ok, upload_url_info} <-
-           request_upload_url(config, file_path, record_type, field_name, config_opts),
-         {:ok, upload_result} <- upload_file_to_url(upload_url_info, file_path, config) do
-      {:ok, upload_result}
+           request_upload_url(config, file_path, record_type, field_name, config_opts) do
+      upload_file_to_url(upload_url_info, file_path, config)
     end
   end
 
@@ -112,14 +111,16 @@ defmodule CloudKit.Asset do
   defp extract_upload_url(%{"records" => [%{"fields" => fields} | _]}) do
     # Find the first field that has a downloadURL (after upload token generation)
     Enum.find_value(fields, fn {_field_name, field_data} ->
-      if is_map(field_data) and field_data["value"] do
-        value = field_data["value"]
-        if is_map(value) and value["uploadURL"], do: {:ok, value}, else: nil
-      end
+      upload_url_value(field_data)
     end) || {:error, :no_upload_url}
   end
 
   defp extract_upload_url(_), do: {:error, :invalid_response}
+
+  defp upload_url_value(%{"value" => %{"uploadURL" => url} = value}) when not is_nil(url),
+    do: {:ok, value}
+
+  defp upload_url_value(_), do: nil
 
   defp upload_file_to_url(upload_info, file_path, config) do
     upload_url = upload_info["uploadURL"]

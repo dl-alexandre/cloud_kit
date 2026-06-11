@@ -48,10 +48,38 @@ defmodule CloudKit.Config do
     }
   end
 
-  @doc "Build the API URL path for a given endpoint."
+  @doc """
+  Build the API URL path for a given endpoint.
+
+  Raises `ArgumentError` if `:container_id` is missing or contains characters
+  outside CloudKit container identifiers (letters, digits, `.`, `-`, `_`), or
+  if `:environment` is not `"development"` or `"production"`.
+  """
   @spec api_path(t(), String.t()) :: String.t()
   def api_path(%__MODULE__{} = config, endpoint) do
-    "/database/1/#{config.container_id}/#{config.environment}#{endpoint}"
+    container_id = validate_container_id!(config.container_id)
+    environment = validate_environment!(config.environment)
+    "/database/1/#{container_id}/#{environment}#{endpoint}"
+  end
+
+  defp validate_container_id!(container_id)
+       when is_binary(container_id) and container_id != "" do
+    if container_id =~ ~r/^[A-Za-z0-9._-]+$/ do
+      container_id
+    else
+      raise ArgumentError, "invalid :container_id format: #{inspect(container_id)}"
+    end
+  end
+
+  defp validate_container_id!(other) do
+    raise ArgumentError, "missing or invalid :container_id: #{inspect(other)}"
+  end
+
+  defp validate_environment!(env) when env in ["development", "production"], do: env
+
+  defp validate_environment!(other) do
+    raise ArgumentError,
+          "invalid :environment #{inspect(other)} — must be \"development\" or \"production\""
   end
 
   @doc "Return the PEM string, reading from `:private_key_path` if needed."

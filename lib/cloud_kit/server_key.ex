@@ -38,7 +38,8 @@ defmodule CloudKit.ServerKey do
         {_, compact} = JOSE.JWT.sign(jwk, header, claims) |> JOSE.JWS.compact()
         {:ok, compact}
       rescue
-        e -> {:error, {:token_generation_failed, Exception.message(e)}}
+        e in [ArgumentError, MatchError, ErlangError, File.Error] ->
+          {:error, {:token_generation_failed, Exception.message(e)}}
       end
     end
   end
@@ -92,7 +93,8 @@ defmodule CloudKit.ServerKey do
       signature = :public_key.sign(payload, :sha256, private_key) |> Base.encode64()
       {:ok, signature}
     rescue
-      e -> {:error, {:signature_generation_failed, Exception.message(e)}}
+      e in [ArgumentError, MatchError, ErlangError, File.Error] ->
+        {:error, {:signature_generation_failed, Exception.message(e)}}
     end
   end
 

@@ -20,7 +20,8 @@ defmodule CloudKit.ClientTest do
         environment: "development",
         server_key_id: "test-key-id",
         private_key: private_key,
-        base_url: "http://localhost:#{bypass.port}"
+        base_url: "http://localhost:#{bypass.port}",
+        req_options: [retry: false]
       ]
     )
 
