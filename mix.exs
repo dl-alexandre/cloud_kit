@@ -1,7 +1,7 @@
 defmodule CloudKit.MixProject do
   use Mix.Project
 
-  @version "0.3.0"
+  @version "0.3.1"
   @source_url "https://github.com/dl-alexandre/cloud_kit"
 
   def project do
@@ -51,7 +51,7 @@ defmodule CloudKit.MixProject do
     [
       licenses: ["MIT"],
       links: %{"GitHub" => @source_url},
-      files: ~w(lib mix.exs README.md)
+      files: ~w(lib mix.exs README.md CHANGELOG.md LICENSE)
     ]
   end
 
